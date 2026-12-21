@@ -47,7 +47,7 @@ describe("学習記録画面", () => {
     expect(screen.getByRole("status")).toHaveTextContent("読み込み中...");
   });
 
-  it("タイトルと取得した記録をテーブルに表示する", async () => {
+  it("タイトルと取得した記録、合計時間を表示する", async () => {
     jest
       .mocked(listRecords)
       .mockResolvedValue([new Record("1", "Reactの学習", "1.5")]);
@@ -55,11 +55,11 @@ describe("学習記録画面", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { name: "学習記録" }),
+      screen.getByRole("heading", { name: "学習記録アプリ" }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole("table")).toBeInTheDocument();
-    expect(screen.getByText("Reactの学習")).toBeInTheDocument();
-    expect(screen.getByText("1.5 時間")).toBeInTheDocument();
+    expect(await screen.findByText("Reactの学習")).toBeInTheDocument();
+    expect(screen.getByText("1.5時間")).toBeInTheDocument();
+    expect(screen.getByText("合計時間：1.5 / 1000 (h)")).toBeInTheDocument();
   });
 
   it("新規登録ボタンからタイトル付きモーダルを開く", async () => {
@@ -96,6 +96,7 @@ describe("学習記録画面", () => {
       ).not.toBeInTheDocument();
     });
     expect(await screen.findByText("React Hooks")).toBeInTheDocument();
+    expect(screen.getByText("合計時間：2.5 / 1000 (h)")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "新規登録" }));
     expect(screen.getByRole("textbox", { name: /学習内容/ })).toHaveValue("");

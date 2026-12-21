@@ -20,14 +20,7 @@ import {
   ModalHeader,
   ModalOverlay,
   Spinner,
-  Table,
-  TableContainer,
-  Tbody,
-  Td,
   Text,
-  Th,
-  Thead,
-  Tr,
   VStack,
   useDisclosure,
 } from "@chakra-ui/react";
@@ -82,6 +75,10 @@ function App() {
     setError,
     formState: { errors },
   } = useForm<RecordFormValues>({ defaultValues: emptyForm });
+  const totalHours = records.reduce(
+    (total, record) => total + Number(record.time),
+    0,
+  );
 
   const loadRecords = async () => {
     setIsLoading(true);
@@ -208,26 +205,11 @@ function App() {
   };
 
   return (
-    <Container maxW="container.lg" py={{ base: 8, md: 12 }}>
-      <VStack align="stretch" spacing={8}>
-        <Flex
-          align={{ base: "stretch", sm: "center" }}
-          direction={{ base: "column", sm: "row" }}
-          justify="space-between"
-          gap={4}
-        >
-          <Box>
-            <Text color="teal.600" fontSize="sm" fontWeight="bold">
-              STUDY TRACKER
-            </Text>
-            <Heading as="h1" mt={1} size="xl">
-              学習記録
-            </Heading>
-          </Box>
-          <Button colorScheme="teal" onClick={openNewRecordForm}>
-            新規登録
-          </Button>
-        </Flex>
+    <Container maxW="none" px={{ base: 4, md: 6 }} py={2}>
+      <Box maxW="792px">
+        <Heading as="h1" fontSize="32px" mb={4}>
+          学習記録アプリ
+        </Heading>
 
         {loadError && (
           <VStack align="stretch" spacing={2}>
@@ -250,67 +232,92 @@ function App() {
           </VStack>
         )}
 
+        <Button
+          border="1px solid"
+          borderColor="gray.500"
+          borderRadius="sm"
+          color="black"
+          fontSize="2xl"
+          h="50px"
+          mb={2}
+          onClick={openNewRecordForm}
+          w="full"
+          _hover={{ bg: "gray.200" }}
+        >
+          新規登録
+        </Button>
+
         {isLoading ? (
           <Flex
             align="center"
             aria-label="学習記録を読み込み中"
             justify="center"
-            minH="240px"
+            minH="72px"
             role="status"
           >
             <HStack spacing={3}>
-              <Spinner color="teal.500" />
+              <Spinner color="gray.600" />
               <Text>読み込み中...</Text>
             </HStack>
           </Flex>
         ) : records.length === 0 ? (
-          <Text color="gray.600" py={12} textAlign="center">
+          <Text color="gray.700" fontSize="2xl" py={2}>
             学習記録はまだありません。
           </Text>
         ) : (
-          <TableContainer border="1px" borderColor="gray.200" borderRadius="lg">
-            <Table variant="simple">
-              <Thead bg="gray.50">
-                <Tr>
-                  <Th>学習内容</Th>
-                  <Th isNumeric>学習時間</Th>
-                  <Th>操作</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {records.map((record) => (
-                  <Tr key={record.id}>
-                    <Td>{record.title}</Td>
-                    <Td isNumeric>{record.time} 時間</Td>
-                    <Td>
-                      <HStack spacing={2}>
-                        <Button
-                          aria-label={`「${record.title}」を編集`}
-                          onClick={() => openEditRecordForm(record)}
-                          size="sm"
-                          variant="outline"
-                        >
-                          編集
-                        </Button>
-                        <Button
-                          aria-label={`「${record.title}」を削除`}
-                          colorScheme="red"
-                          isLoading={deletingId === record.id}
-                          onClick={() => void removeRecord(record)}
-                          size="sm"
-                          variant="outline"
-                        >
-                          削除
-                        </Button>
-                      </HStack>
-                    </Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-          </TableContainer>
+          <VStack align="stretch" spacing={0}>
+            {records.map((record) => (
+              <Flex
+                key={record.id}
+                align="center"
+                gap={2}
+                justify="space-between"
+                minH="50px"
+              >
+                <Flex flex="1" align="center" columnGap={2} wrap="wrap">
+                  <Text fontSize="2xl">{record.title}</Text>
+                  <Text fontSize="2xl">{record.time}時間</Text>
+                </Flex>
+                <HStack flexShrink={0} spacing={1}>
+                  <Button
+                    aria-label={`「${record.title}」を編集`}
+                    border="1px solid"
+                    borderColor="gray.500"
+                    borderRadius="sm"
+                    color="black"
+                    fontSize="lg"
+                    h="44px"
+                    onClick={() => openEditRecordForm(record)}
+                    px={3}
+                    _hover={{ bg: "gray.200" }}
+                  >
+                    編集
+                  </Button>
+                  <Button
+                    aria-label={`「${record.title}」を削除`}
+                    border="1px solid"
+                    borderColor="gray.500"
+                    borderRadius="sm"
+                    color="black"
+                    fontSize="lg"
+                    h="44px"
+                    isLoading={deletingId === record.id}
+                    onClick={() => void removeRecord(record)}
+                    px={3}
+                    _hover={{ bg: "gray.200" }}
+                  >
+                    削除
+                  </Button>
+                </HStack>
+              </Flex>
+            ))}
+          </VStack>
         )}
-      </VStack>
+
+        <Text fontSize="2xl" mt={2}>
+          合計時間：{Number(totalHours.toFixed(1))} / 1000 (h)
+        </Text>
+      </Box>
 
       <Modal isCentered isOpen={isOpen} onClose={closeForm}>
         <ModalOverlay />
@@ -367,7 +374,14 @@ function App() {
               <Button onClick={closeForm} variant="ghost">
                 キャンセル
               </Button>
-              <Button colorScheme="teal" isLoading={isSaving} type="submit">
+              <Button
+                border="1px solid"
+                borderColor="gray.500"
+                color="black"
+                isLoading={isSaving}
+                type="submit"
+                _hover={{ bg: "gray.200" }}
+              >
                 {editingRecord ? "保存" : "登録"}
               </Button>
             </ModalFooter>
