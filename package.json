@@ -13,10 +13,16 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@chakra-ui/react": "^2.10.9",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@supabase/supabase-js": "latest",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
+    "framer-motion": "^11.18.2",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "react-hook-form": "latest",
+    "vite": "latest"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
